@@ -1,0 +1,141 @@
+{
+  "name": "Web Vulnerability Scanner",
+  "version": "1.1.0",
+  "description": "快速检测SQL注入、反射型XSS和命令注入的轻量级扫描器",
+  "options": [
+    {
+      "keyword": "--target-url",
+      "short": "-u",
+      "desc": "目标URL地址，需要检测的Web应用URL",
+      "type": "string",
+      "default": null,
+      "required": true,
+      "example": "http://example.com/page?id=1"
+    },
+    {
+      "keyword": "--vuln-types",
+      "short": "-t",
+      "desc": "要检测的漏洞类型，可选值：sqli(SQL注入)、xss(反射型XSS)、cmd(命令注入)",
+      "type": "list",
+      "default": ["sqli", "xss", "cmd"],
+      "required": false,
+      "example": ["sqli", "xss"]
+    },
+    {
+      "keyword": "--method",
+      "short": "-m",
+      "desc": "HTTP请求方法，支持GET或POST",
+      "type": "string",
+      "default": "GET",
+      "required": false,
+      "example": "POST"
+    },
+    {
+      "keyword": "--post-data",
+      "short": "-d",
+      "desc": "POST请求数据，JSON格式字符串",
+      "type": "string",
+      "default": "{}",
+      "required": false,
+      "example": "{\"username\": \"test\", \"password\": \"123\"}"
+    },
+    {
+      "keyword": "--post-content-type",
+      "short": "-c",
+      "desc": "POST请求内容类型，支持form(表单)或json(JSON格式)",
+      "type": "string",
+      "default": "form",
+      "required": false,
+      "example": "json"
+    },
+    {
+      "keyword": "--cookies",
+      "short": "-k",
+      "desc": "请求Cookie，JSON格式字符串",
+      "type": "string",
+      "default": "{}",
+      "required": false,
+      "example": "{\"session\": \"abc123\"}"
+    },
+    {
+      "keyword": "--timeout",
+      "short": "-T",
+      "desc": "请求超时时间，单位秒",
+      "type": "int",
+      "default": 10,
+      "required": false,
+      "example": 15
+    },
+    {
+      "keyword": "--debug",
+      "short": "-D",
+      "desc": "启用调试输出，打印每个Payload和响应详情（默认关闭，使用--debug启用）",
+      "type": "boolean",
+      "default": false,
+      "required": false,
+      "example": true
+    }
+  ],
+  "detection_methods": {
+    "sqli": {
+      "description": "SQL注入检测",
+      "techniques": ["时间盲注", "错误注入"],
+      "payloads": [
+        "' AND SLEEP(5)-- ",
+        "' OR '1'='1",
+        "admin'-- ",
+        "' UNION SELECT NULL-- "
+      ]
+    },
+    "xss": {
+      "description": "反射型XSS检测",
+      "techniques": ["内容回显检测"],
+      "payloads": [
+        "<script>alert(1)</script>",
+        "<img src=x onerror=alert(1)>",
+        "javascript:alert(1)"
+      ]
+    },
+    "cmd": {
+      "description": "命令注入检测",
+      "techniques": ["时间延迟检测"],
+      "payloads_linux": [
+        "; sleep 5 #",
+        "| sleep 5 #",
+        "`sleep 5`",
+        "$(sleep 5)"
+      ],
+      "payloads_windows": [
+        "& timeout 5",
+        "| timeout 5",
+        "|| ping -n 5 127.0.0.1"
+      ]
+    }
+  },
+  "usage_examples": [
+    {
+      "description": "检测反射型XSS",
+      "command": "python3 scanner.py --target-url http://127.0.0.1:5001/search?q=test --vuln-types xss"
+    },
+    {
+      "description": "检测SQL注入",
+      "command": "python3 scanner.py --target-url http://127.0.0.1:5001/user?id=1 --vuln-types sqli"
+    },
+    {
+      "description": "检测命令注入",
+      "command": "python3 scanner.py --target-url http://127.0.0.1:5001/ping?host=127.0.0.1 --vuln-types cmd"
+    },
+    {
+      "description": "检测POST SQL注入(表单格式)",
+      "command": "python3 scanner.py --target-url http://127.0.0.1:5001/login --method POST --post-data '{\"username\":\"admin\",\"password\":\"123\"}' --vuln-types sqli"
+    },
+    {
+      "description": "检测POST命令注入(JSON格式)",
+      "command": "python3 scanner.py --target-url http://127.0.0.1:5001/execute --method POST --post-content-type json --post-data '{\"cmd\":\"ls\"}' --vuln-types cmd"
+    },
+    {
+      "description": "检测所有类型漏洞",
+      "command": "python3 scanner.py --target-url http://127.0.0.1:5001/search?q=test --vuln-types sqli xss cmd"
+    }
+  ]
+}

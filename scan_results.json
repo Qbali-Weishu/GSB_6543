@@ -1,0 +1,10 @@
+[
+  {
+    "type": "Reflected XSS",
+    "location": "url",
+    "parameter": "q",
+    "payload": "<script>alert(1)</script>",
+    "confidence": "HIGH",
+    "evidence": "Payload完整回显在响应中"
+  }
+]
