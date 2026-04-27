@@ -1,0 +1,10 @@
+[
+  {
+    "type": "Command Injection",
+    "location": "post",
+    "parameter": "cmd",
+    "payload": "; sleep 5 #",
+    "confidence": "HIGH",
+    "evidence": "响应时间 5.03s > 基准时间 0.01s + 3s"
+  }
+]
