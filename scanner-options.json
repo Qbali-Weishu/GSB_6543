@@ -69,9 +69,9 @@
     {
       "keyword": "--debug",
       "short": "-D",
-      "desc": "启用调试输出，打印每个Payload和响应详情",
+      "desc": "启用调试输出，打印每个Payload和响应详情（默认关闭，使用--debug启用）",
       "type": "boolean",
-      "default": true,
+      "default": false,
       "required": false,
       "example": true
     }

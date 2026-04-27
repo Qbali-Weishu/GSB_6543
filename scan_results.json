@@ -1,10 +1,10 @@
 [
   {
-    "type": "Command Injection",
-    "location": "post",
-    "parameter": "cmd",
-    "payload": "; sleep 5 #",
+    "type": "Reflected XSS",
+    "location": "url",
+    "parameter": "q",
+    "payload": "<script>alert(1)</script>",
     "confidence": "HIGH",
-    "evidence": "响应时间 5.03s > 阈值 3.00s"
+    "evidence": "Payload完整回显在响应中"
   }
 ]
