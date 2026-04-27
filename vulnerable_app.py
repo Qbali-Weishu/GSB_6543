@@ -223,6 +223,7 @@ def ping():
 def login():
     """
     POST参数的SQL注入漏洞点
+    同时支持表单和JSON格式的POST请求
     """
     if request.method == 'GET':
         html = '''
@@ -247,8 +248,14 @@ def login():
         '''
         return html
     
-    username = request.form.get('username', '')
-    password = request.form.get('password', '')
+    # 同时支持表单和JSON格式的POST请求
+    if request.is_json:
+        data = request.get_json()
+        username = data.get('username', '')
+        password = data.get('password', '')
+    else:
+        username = request.form.get('username', '')
+        password = request.form.get('password', '')
     
     # 模拟SLEEP()函数的效果（SQLite不支持原生SLEEP）
     combined_input = username + ' ' + password
@@ -283,6 +290,7 @@ def login():
 def execute():
     """
     POST参数的命令注入漏洞点
+    同时支持表单和JSON格式的POST请求
     """
     if request.method == 'GET':
         html = '''
@@ -303,7 +311,12 @@ def execute():
         '''
         return html
     
-    cmd = request.form.get('cmd', '')
+    # 同时支持表单和JSON格式的POST请求
+    if request.is_json:
+        data = request.get_json()
+        cmd = data.get('cmd', '')
+    else:
+        cmd = request.form.get('cmd', '')
     
     if not cmd:
         return "<h1>错误</h1><p>请输入命令</p>"
